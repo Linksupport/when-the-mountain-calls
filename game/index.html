@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0a0e0c">
+  <title>When the Mountain Calls — an ASCII roguelike</title>
+  <meta name="description" content="A seeded nine-region ASCII roguelike: read the inscription, choose four pieces of gear, and survive the mountain's one calling.">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">/\/\</span>
+        <div>
+          <h1>When the Mountain Calls</h1>
+          <p class="tagline">nine regions · one calling · no second chances</p>
+        </div>
+      </div>
+      <dl class="vitals">
+        <div><dt>seed</dt><dd id="seed">—</dd></div>
+        <div><dt>region</dt><dd id="region-name">Trailhead</dd></div>
+        <div><dt>seen</dt><dd id="region-progress">1 / 9</dd></div>
+      </dl>
+    </header>
+
+    <main class="stage">
+      <section class="map-wrap" aria-label="The mountain">
+        <div class="map-bar">
+          <span id="map-caption">The mountain road</span>
+          <span class="map-meta">
+            <span id="turn">turn 0</span>
+            <span class="chip calm" id="weather">calm</span>
+          </span>
+        </div>
+        <canvas id="map" width="864" height="570" role="img" aria-label="The seeded ASCII map of the mountain: nine connected regions drawn in code.">The mountain is drawn in ASCII. Turn on JavaScript to climb it.</canvas>
+      </section>
+
+      <aside class="panel" aria-label="Run panel">
+        <section class="panel-block quest">
+          <h2>The Calling</h2>
+          <p class="quest-name" id="quest-title">The inscription waits</p>
+          <p id="quest-desc">A carved stone at the Trailhead names one calling for this seed.</p>
+          <p class="clue"><span class="clue-label">clue</span> <span id="clue">Read the stone where you began; it never lies.</span></p>
+        </section>
+
+        <section class="panel-block">
+          <h2>Body</h2>
+          <div class="bar hp" role="group" aria-label="health">
+            <span class="bar-label">HP</span>
+            <span class="bar-track"><i id="hp-bar" style="width:100%"></i></span>
+            <span class="bar-text" id="hp-text">12 / 12</span>
+          </div>
+          <div class="bar sta" role="group" aria-label="stamina">
+            <span class="bar-label">STA</span>
+            <span class="bar-track"><i id="sta-bar" style="width:100%"></i></span>
+            <span class="bar-text" id="sta-text">10 / 10</span>
+          </div>
+        </section>
+
+        <section class="panel-block">
+          <h2>Gear <span class="count" id="gear-count">0 / 4</span></h2>
+          <ul class="gear" id="gear">
+            <li class="empty">nothing carried yet</li>
+          </ul>
+          <p class="hint">G pick up · , drop</p>
+        </section>
+
+        <section class="panel-block">
+          <h2>Regions <span class="count">nine linked</span></h2>
+          <ol class="regions" id="regions">
+            <li class="here seen" data-region="trailhead"><span class="mark">[x]</span>Trailhead</li>
+            <li data-region="pine-hollow"><span class="mark">[ ]</span>Pine Hollow</li>
+            <li data-region="scree-slope"><span class="mark">[ ]</span>Scree Slope</li>
+            <li data-region="mist-ford"><span class="mark">[ ]</span>Mist Ford</li>
+            <li data-region="old-shrine"><span class="mark">[ ]</span>Old Shrine</li>
+            <li data-region="wolf-den"><span class="mark">[ ]</span>Wolf Den</li>
+            <li data-region="high-ledge"><span class="mark">[ ]</span>High Ledge</li>
+            <li data-region="ice-gate"><span class="mark">[ ]</span>Ice Gate</li>
+            <li data-region="summit"><span class="mark">[ ]</span>Summit</li>
+          </ol>
+        </section>
+
+        <section class="panel-block log">
+          <h2>The Path So Far</h2>
+          <ol id="log" aria-live="polite">
+            <li>You reach the Trailhead. The mountain is quiet.</li>
+          </ol>
+        </section>
+      </aside>
+    </main>
+
+    <footer class="footbar">
+      <p class="controls"><kbd>←↑↓→</kbd>/<kbd>WASD</kbd>/<kbd>hjkl</kbd> move · <kbd>Shift</kbd> sprint · <kbd>.</kbd> wait · <kbd>G</kbd> gear · <kbd>,</kbd> drop · <kbd>T</kbd> stone · <kbd>H</kbd> herb · <kbd>M</kbd> mute</p>
+      <p class="credits">All glyphs drawn in code — no external art. <span class="chip" id="mute">sound on</span></p>
+    </footer>
+  </div>
+
+  <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="overlay-title">
+    <div class="card">
+      <p class="kicker">a seed, a mountain, one calling</p>
+      <h2 id="overlay-title">When the Mountain Calls</h2>
+      <div id="overlay-body">
+        <p>Nine linked regions climb from the Trailhead to the Summit. Every seed carves one calling into the stone where you begin, and the stone is always honest:</p>
+        <ul class="quests">
+          <li><strong>Recover the relic</strong> — lift it from the summit shrine and carry it home again.</li>
+          <li><strong>Break the curse</strong> — reach the cursed shrine with the gear the inscription names, and perform the rite.</li>
+          <li><strong>Drive out the beast</strong> — face the beast in its den and end its rule.</li>
+        </ul>
+        <p>Gear is the difference between a road and a wall: rope for gaps, a lantern for the dark, spikes for ice, a cloak for cold. You can carry four things and no more, so the loadout is a decision. The way back is never quite the way out.</p>
+        <p class="keys"><kbd>←↑↓→</kbd> <kbd>WASD</kbd> <kbd>hjkl</kbd> move · <kbd>Shift</kbd> sprint · <kbd>.</kbd> wait · <kbd>G</kbd> gear · <kbd>,</kbd> drop · <kbd>T</kbd> stone · <kbd>H</kbd> herb · <kbd>M</kbd> mute</p>
+      </div>
+      <p class="overlay-hint" id="overlay-hint">Press <kbd>Enter</kbd> to answer the call · <kbd>R</kbd> for a fresh seed</p>
+    </div>
+  </div>
+
+  <noscript><p class="noscript">This game is drawn and played by its own JavaScript. Nothing loads from the network.</p></noscript>
+  <script type="module" src="./src/game.js"></script>
+</body>
+</html>
